@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { purifySchema } from 'src/lib/purifySchema';
-import { RolePermissionEnum } from './user.enums';
+import { purifySchema } from '../../lib/purifySchema';
+import { RolePermissionEnum } from './user.enum';
 
 @Schema({ _id: false })
 export class Role extends Document {
@@ -17,7 +17,6 @@ export class Role extends Document {
   @Prop({
     required: true,
     type: [{ type: String, enum: RolePermissionEnum }],
-    default: [RolePermissionEnum.OPERATION],
   })
   permissions: RolePermissionEnum[];
 }

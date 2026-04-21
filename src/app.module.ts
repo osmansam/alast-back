@@ -2,8 +2,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './modules/auth/auth.module';
-import { HealthModule } from './modules/health/health.module';
-import { PriceCompareModule } from './modules/price-compare/price-compare.module';
 import { UserModule } from './modules/user/user.module';
 import { WebhookModule } from './modules/webhook/webhook.module';
 
@@ -30,10 +28,8 @@ const DbModule = MongooseModule.forRootAsync({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     DbModule,
-    HealthModule,
     UserModule,
     AuthModule,
-    PriceCompareModule,
     WebhookModule,
   ],
 })

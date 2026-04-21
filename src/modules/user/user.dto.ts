@@ -5,7 +5,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { RolePermissionEnum } from './user.enums';
+import { RolePermissionEnum } from './user.enum';
 import { Role } from './user.role.schema';
 import { UserSettings } from './user.schema';
 

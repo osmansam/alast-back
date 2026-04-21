@@ -1,7 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { purifySchema } from 'src/lib/purifySchema';
-import { WorkType } from './user.enums';
+import { purifySchema } from '../../lib/purifySchema';
 import { Role } from './user.role.schema';
 
 export class UserSettings {
@@ -58,9 +57,6 @@ export class User extends Document {
 
   @Prop({ type: String })
   birthDate: Date;
-
-  @Prop({ type: String, enum: WorkType })
-  workType: WorkType;
 
   @Prop({ required: true })
   active: boolean;

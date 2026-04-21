@@ -7,7 +7,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'crypto';
 import { Model, UpdateQuery } from 'mongoose';
-import { usernamify } from 'src/utils/usernamify';
+import { usernamify } from '../../utils/usernamify';
 import { CreateRoleDto, CreateUserDto, UpdateRoleDto } from './user.dto';
 import { Role } from './user.role.schema';
 import { User } from './user.schema';
