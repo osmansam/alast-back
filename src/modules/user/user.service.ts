@@ -7,7 +7,6 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'crypto';
 import { Model, UpdateQuery } from 'mongoose';
-import { usernamify } from '../../utils/usernamify';
 import { CreateRoleDto, CreateUserDto, UpdateRoleDto } from './user.dto';
 import { Role } from './user.role.schema';
 import { User } from './user.schema';
@@ -15,6 +14,9 @@ import { User } from './user.schema';
 export interface SafeUser {
   id: string;
   username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
   isActive: boolean;
   role: string;
 }
@@ -55,18 +57,12 @@ export class UserService implements OnModuleInit {
   }
 
   async create(userProps: CreateUserDto) {
-    const user = new this.userModel(
-      userProps.imageUrl !== '' ? userProps : { ...userProps, imageUrl: null },
-    );
+    const user = new this.userModel(userProps);
 
     const randomNumber = this.generateTempPassword();
     const passwordToUse = userProps.password?.trim() || randomNumber;
 
     user.password = hashPassword(passwordToUse);
-    if (user._id !== 'dv') {
-      user._id = usernamify(user.name);
-    }
-    user.active = true;
     await user.save();
     const response = { ...user.toObject() } as Record<string, unknown>;
     if (!userProps.password?.trim()) {
@@ -97,7 +93,7 @@ export class UserService implements OnModuleInit {
   }
   async checkUserActive(id: string) {
     const user = await this.userModel.findById(id);
-    return Boolean(user?.active);
+    return Boolean(user);
   }
   async resetUserPassword(reqUser: User, id: string) {
     if (reqUser.role?._id !== 1) {
@@ -121,7 +117,14 @@ export class UserService implements OnModuleInit {
   }
   async searchUserIds(search: string) {
     const searchUserIds = await this.userModel
-      .find({ name: { $regex: new RegExp(search, 'i') } })
+      .find({
+        $or: [
+          { first_name: { $regex: new RegExp(search, 'i') } },
+          { last_name: { $regex: new RegExp(search, 'i') } },
+          { username: { $regex: new RegExp(search, 'i') } },
+          { email: { $regex: new RegExp(search, 'i') } },
+        ],
+      })
       .select('_id')
       .then((docs) => docs.map((doc) => doc._id));
     return searchUserIds;
@@ -141,13 +144,12 @@ export class UserService implements OnModuleInit {
   }
 
   async getAll(filterInactives = true): Promise<User[]> {
-    const query = filterInactives ? { active: true } : {};
-    return this.userModel.find(query).populate('role').sort({ _id: 1 });
+    return this.userModel.find({}).populate('role').sort({ _id: 1 });
   }
   async findAllUsers() {
     try {
       const users = await this.userModel
-        .find({ active: true })
+        .find({})
         .populate('role')
         .sort({ _id: 1 })
         .exec();
@@ -161,8 +163,8 @@ export class UserService implements OnModuleInit {
   async getUsersMinimal() {
     try {
       const minimalUsers = await this.userModel
-        .find({ active: true })
-        .select('name _id role')
+        .find({})
+        .select('first_name last_name email username _id role')
         .populate('role')
         .exec();
       return minimalUsers;
@@ -204,7 +206,11 @@ export class UserService implements OnModuleInit {
   ): Promise<SafeUser | null> {
     const user = await this.userModel
       .findOne({
-        $or: [{ _id: identifier }, { name: identifier }],
+        $or: [
+          { username: identifier },
+          { email: identifier },
+          { _id: identifier },
+        ],
       })
       .populate('role')
       .lean();
@@ -217,9 +223,8 @@ export class UserService implements OnModuleInit {
     return isValid ? this.toSafeUser(user) : null;
   }
 
-  async findByCafeId(cafeId: string) {
-    const users = await this.userModel.find({ cafeId: cafeId });
-    return users[0];
+  async findByEmail(email: string) {
+    return this.userModel.findOne({ email });
   }
 
   private toSafeUser(user: any): SafeUser {
@@ -230,8 +235,11 @@ export class UserService implements OnModuleInit {
 
     return {
       id: String(user._id),
-      username: String(user.name ?? user._id),
-      isActive: Boolean(user.active),
+      username: String(user.username ?? user._id),
+      first_name: String(user.first_name ?? ''),
+      last_name: String(user.last_name ?? ''),
+      email: String(user.email ?? ''),
+      isActive: true,
       role,
     };
   }

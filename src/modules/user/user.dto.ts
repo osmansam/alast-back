@@ -1,35 +1,22 @@
-import {
-  IsArray,
-  IsBoolean,
-  IsEnum,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsArray, IsEnum, IsOptional, IsString } from 'class-validator';
 import { RolePermissionEnum } from './user.enum';
 import { Role } from './user.role.schema';
-import { UserSettings } from './user.schema';
 
 export class CreateUserDto {
   @IsString()
-  name: string;
-
-  @IsOptional()
-  @IsString()
-  _id: string;
+  first_name: string;
 
   @IsString()
-  fullName: string;
+  last_name: string;
 
-  @IsOptional()
+  @IsString()
+  email: string;
+
+  @IsString()
+  username: string;
+
   @IsString()
   password: string;
-
-  @IsOptional()
-  @IsBoolean()
-  active: boolean;
-
-  @IsString()
-  imageUrl: string;
 }
 
 export class CreateRoleDto {
@@ -60,21 +47,15 @@ export class UpdateRoleDto {
 }
 
 export class UserResponse {
-  name: string;
+  first_name: string;
 
-  active: boolean;
+  last_name: string;
+
+  email: string;
+
+  username: string;
 
   role: Role;
-
-  _id: number;
-
-  imageUrl: string;
-
-  phone: string;
-
-  address: string;
-
-  settings: UserSettings;
 }
 
 export enum RoleEnum {

@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { SafeUser, UserService } from '../user/user.service';
 
@@ -21,11 +21,6 @@ export class AuthService {
 
   async login(user: SafeUser) {
     const payload = { username: user.id };
-    const isUserActive = await this.userService.checkUserActive(user.id);
-
-    if (!isUserActive) {
-      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
-    }
 
     return {
       access_token: this.jwtService.sign(payload),
