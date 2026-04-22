@@ -8,11 +8,11 @@ export class CardSet extends Document {
   @Prop({ type: Number })
   _id: number;
 
-  @Prop({ type: String, ref: User.name, required: true })
+  @Prop({ type: Number, ref: User.name, required: true })
   teacher: User;
 
-  @Prop({ type: String, required: true })
-  game_type: string;
+  @Prop({ type: Number, required: true })
+  game_type: number;
 
   @Prop({ type: String, required: true })
   name: string;

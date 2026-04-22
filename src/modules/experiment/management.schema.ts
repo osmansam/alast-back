@@ -12,7 +12,7 @@ export class Management extends Document {
   @Prop({ type: String, ref: Experiment.name, required: true })
   experiment: Experiment;
 
-  @Prop({ type: String, ref: User.name, required: true })
+  @Prop({ type: Number, ref: User.name, required: true })
   teacher: User;
 }
 

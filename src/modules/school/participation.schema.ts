@@ -22,13 +22,13 @@ export class Participation extends Document {
   @Prop({ type: Number, ref: SchoolClass.name, required: true })
   class: SchoolClass;
 
-  @Prop({ type: String, ref: User.name, required: true })
+  @Prop({ type: Number, ref: User.name, required: true })
   student: User;
 
   @Prop({ type: Number, ref: Team.name, required: true })
   team: Team;
 
-  @Prop({ type: String, ref: User.name, required: true })
+  @Prop({ type: Number, ref: User.name, required: true })
   teacher: User;
 
   @Prop({ type: Number, ref: CardSet.name, required: true })

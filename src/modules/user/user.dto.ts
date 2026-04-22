@@ -1,5 +1,5 @@
-import { IsArray, IsEnum, IsOptional, IsString } from 'class-validator';
-import { RolePermissionEnum } from './user.enum';
+import { IsOptional, IsString } from 'class-validator';
+import { School } from '../school/school.schema';
 import { Role } from './user.role.schema';
 
 export class CreateUserDto {
@@ -17,6 +17,12 @@ export class CreateUserDto {
 
   @IsString()
   password: string;
+
+  @IsOptional()
+  school?: string;
+
+  @IsOptional()
+  role?: number;
 }
 
 export class CreateRoleDto {
@@ -25,10 +31,6 @@ export class CreateRoleDto {
 
   @IsString()
   color: string;
-
-  @IsArray()
-  @IsEnum(RolePermissionEnum, { each: true })
-  permissions: RolePermissionEnum[];
 }
 
 export class UpdateRoleDto {
@@ -39,11 +41,6 @@ export class UpdateRoleDto {
   @IsOptional()
   @IsString()
   color?: string;
-
-  @IsOptional()
-  @IsArray()
-  @IsEnum(RolePermissionEnum, { each: true })
-  permissions?: RolePermissionEnum[];
 }
 
 export class UserResponse {
@@ -56,18 +53,12 @@ export class UserResponse {
   username: string;
 
   role: Role;
+
+  school?: School;
 }
 
 export enum RoleEnum {
-  MANAGER = 1,
-  GAMEMASTER,
-  GAMEMANAGER,
-  OPERATIONSASISTANT,
-  BARISTA,
-  KITCHEN,
-  SERVICE,
-  CLEANING,
-  KITCHEN2,
-  KITCHEN3,
-  BARCHEF,
+  ADMIN = 1,
+  TEACHER,
+  STUDENT,
 }

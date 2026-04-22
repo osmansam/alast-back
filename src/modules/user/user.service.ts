@@ -7,12 +7,17 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'crypto';
 import { Model, UpdateQuery } from 'mongoose';
-import { CreateRoleDto, CreateUserDto, UpdateRoleDto } from './user.dto';
+import {
+  CreateRoleDto,
+  CreateUserDto,
+  RoleEnum,
+  UpdateRoleDto,
+} from './user.dto';
 import { Role } from './user.role.schema';
 import { User } from './user.schema';
 
 export interface SafeUser {
-  id: string;
+  id: number;
   username: string;
   first_name: string;
   last_name: string;
@@ -71,7 +76,7 @@ export class UserService implements OnModuleInit {
     return response;
   }
 
-  async update(reqUser: User, id: string, updateQuery: UpdateQuery<User>) {
+  async update(reqUser: User, id: number, updateQuery: UpdateQuery<User>) {
     if (reqUser.role?._id !== 1 && updateQuery.role !== undefined) {
       delete updateQuery.role;
     }
@@ -82,7 +87,10 @@ export class UserService implements OnModuleInit {
   }
 
   async updatePassword(user: User, oldPassword: string, newPassword: string) {
-    const isValid = await this.validateCredentials(user._id, oldPassword);
+    const isValid = await this.validateCredentials(
+      String(user._id),
+      oldPassword,
+    );
     if (!isValid) {
       throw new HttpException('Invalid password', HttpStatus.BAD_REQUEST);
     }
@@ -91,11 +99,11 @@ export class UserService implements OnModuleInit {
       password: hashedNewPassword,
     });
   }
-  async checkUserActive(id: string) {
+  async checkUserActive(id: number) {
     const user = await this.userModel.findById(id);
     return Boolean(user);
   }
-  async resetUserPassword(reqUser: User, id: string) {
+  async resetUserPassword(reqUser: User, id: number) {
     if (reqUser.role?._id !== 1) {
       throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
     }
@@ -107,7 +115,7 @@ export class UserService implements OnModuleInit {
     return { ...user.toObject(), tempPassword: randomNumber };
   }
 
-  async findById(id: string): Promise<SafeUser | null> {
+  async findById(id: number): Promise<SafeUser | null> {
     const user = await this.userModel.findById(id).populate('role').lean();
     if (!user) {
       return null;
@@ -130,7 +138,7 @@ export class UserService implements OnModuleInit {
     return searchUserIds;
   }
 
-  async findUsersByIds(userIds: string[]) {
+  async findUsersByIds(userIds: number[]) {
     const users = await this.userModel
       .find({ _id: { $in: userIds } })
       .populate('role')
@@ -138,7 +146,7 @@ export class UserService implements OnModuleInit {
     return users;
   }
 
-  async findByIdWithoutPopulate(id: string) {
+  async findByIdWithoutPopulate(id: number) {
     const user = await this.userModel.findById(id);
     return user;
   }
@@ -177,6 +185,42 @@ export class UserService implements OnModuleInit {
     }
   }
 
+  async getTeachers(school?: string) {
+    const query: { role: number; school?: string; isDeleted?: boolean } = {
+      role: RoleEnum.TEACHER,
+      isDeleted: false,
+    };
+
+    if (school !== undefined) {
+      query.school = school;
+    }
+
+    const teachers = await this.userModel
+      .find(query)
+      .select('-password')
+      .populate('role')
+      .populate('school')
+      .sort({ _id: 1 })
+      .exec();
+
+    return teachers;
+  }
+
+  async getAdmins() {
+    const admins = await this.userModel
+      .find({
+        role: RoleEnum.ADMIN,
+        isDeleted: false,
+      })
+      .select('-password')
+      .populate('role')
+      .populate('school')
+      .sort({ _id: 1 })
+      .exec();
+
+    return admins;
+  }
+
   async getRoles(): Promise<Role[]> {
     return this.roleModel.find();
   }
@@ -204,16 +248,24 @@ export class UserService implements OnModuleInit {
     identifier: string,
     password: string,
   ): Promise<SafeUser | null> {
-    const user = await this.userModel
-      .findOne({
-        $or: [
-          { username: identifier },
-          { email: identifier },
-          { _id: identifier },
-        ],
-      })
-      .populate('role')
-      .lean();
+    const normalizedIdentifier = identifier.trim();
+    const numericIdentifier = Number(normalizedIdentifier);
+    const query = Number.isNaN(numericIdentifier)
+      ? {
+          $or: [
+            { username: normalizedIdentifier },
+            { email: normalizedIdentifier },
+          ],
+        }
+      : {
+          $or: [
+            { username: normalizedIdentifier },
+            { email: normalizedIdentifier },
+            { _id: numericIdentifier },
+          ],
+        };
+
+    const user = await this.userModel.findOne(query).populate('role').lean();
 
     if (!user) {
       return null;
@@ -234,7 +286,7 @@ export class UserService implements OnModuleInit {
         : String(user.role ?? '');
 
     return {
-      id: String(user._id),
+      id: Number(user._id),
       username: String(user.username ?? user._id),
       first_name: String(user.first_name ?? ''),
       last_name: String(user.last_name ?? ''),

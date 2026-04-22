@@ -16,7 +16,7 @@ export class Enrollment extends Document {
   @Prop({ type: String, ref: School.name, required: true })
   school: School;
 
-  @Prop({ type: String, ref: User.name, required: true })
+  @Prop({ type: Number, ref: User.name, required: true })
   student: User;
 }
 

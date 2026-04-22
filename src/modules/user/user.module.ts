@@ -9,6 +9,7 @@ import { UserService } from './user.service';
 const mongooseModule = MongooseModule.forFeatureAsync([
   { name: User.name, useFactory: () => UserSchema },
   createAutoIncrementConfig(Role.name, RoleSchema),
+  createAutoIncrementConfig(User.name, UserSchema),
 ]);
 
 @Module({

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -35,7 +36,10 @@ export class UserController {
     return this.userService.updatePassword(user, oldPassword, newPassword);
   }
   @Post('/resetPassword')
-  resetUserPassword(@ReqUser() reqUser: User, @Body('id') id: string) {
+  resetUserPassword(
+    @ReqUser() reqUser: User,
+    @Body('id', ParseIntPipe) id: number,
+  ) {
     return this.userService.resetUserPassword(reqUser, id);
   }
 
@@ -59,6 +63,20 @@ export class UserController {
     return this.userService.getUsersMinimal();
   }
 
+  @Get('/teachers')
+  getTeachers(@Query('school') school?: string) {
+    if (school === undefined) {
+      return this.userService.getTeachers();
+    }
+
+    return this.userService.getTeachers(school);
+  }
+
+  @Get('/admins')
+  getAdmins() {
+    return this.userService.getAdmins();
+  }
+
   @Get()
   listUsers(@Query('all') all: boolean) {
     return this.userService.getAll(!all);
@@ -72,13 +90,13 @@ export class UserController {
   @Patch('/:id')
   updateUser(
     @ReqUser() reqUser: User,
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateQuery: UpdateQuery<User>,
   ) {
     return this.userService.update(reqUser, id, updateQuery);
   }
   @Get('/:id')
-  getUser(@Param('id') id: string) {
+  getUser(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findById(id);
   }
 }

@@ -12,10 +12,13 @@ export class Class extends Document {
   @Prop({ type: String, required: true })
   name: string;
 
+  @Prop({ type: String, required: true })
+  classId: string;
+
   @Prop({ type: Number, required: true })
   grade: number;
 
-  @Prop({ type: String, ref: User.name, required: true })
+  @Prop({ type: Number, ref: User.name, required: true })
   teacher: User;
 
   @Prop({ type: String, ref: School.name, required: true })

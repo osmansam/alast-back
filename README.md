@@ -19,6 +19,23 @@ Core-only NestJS API that mirrors the base auth and webhook mechanism.
 2. `npm install`
 3. `npm run start:dev`
 
+## OpenAI card generation
+
+Set `OPENAI_API_KEY` in your environment to enable AI-generated card sets.
+`OPENAI_MODEL` is optional and defaults to `gpt-4.1-mini`.
+
+The new generator endpoint is `POST /card-sets/:id/generate` with a body like:
+
+```json
+{
+	"topic": "Photosynthesis",
+	"counts": {
+		"Claim": 2,
+		"Evidence": 3
+	}
+}
+```
+
 ## Test credentials
 
 - username: `admin`
