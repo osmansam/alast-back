@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { Public } from '../auth/public.decorator';
 import { CreateCardDto, UpdateCardDto } from './card.dto';
 import { CardService } from './card.service';
 
@@ -20,6 +21,7 @@ export class CardController {
     return this.cardService.create(createCardDto);
   }
 
+  @Public()
   @Get()
   findAll() {
     return this.cardService.findAll();
@@ -41,5 +43,13 @@ export class CardController {
   @Delete('/:id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.cardService.remove(id);
+  }
+
+  @Post('/translate/:cardSetId')
+  translateCardSet(
+    @Param('cardSetId', ParseIntPipe) cardSetId: number,
+    @Body('lang') lang: string,
+  ) {
+    return this.cardService.translateCardSet(cardSetId, lang);
   }
 }

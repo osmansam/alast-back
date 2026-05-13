@@ -1,15 +1,15 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import OpenAI from 'openai';
 import { Model } from 'mongoose';
-import { Card } from './card.schema';
-import { CardSet } from './card-set.schema';
+import OpenAI from 'openai';
 import { GenerateCardSetCardsDto } from './card-generation.dto';
 import {
   getAnswerGenerationPlanByGameType,
   getAnswerOptionsByGameType,
 } from './card-generation.utils';
+import { CardSet } from './card-set.schema';
+import { Card } from './card.schema';
 
 type GeneratedCard = {
   content: string;
@@ -115,7 +115,10 @@ export class CardGenerationService {
       response.output_text,
     ) as GeneratedCardsResponse;
 
-    if (!Array.isArray(parsedResponse.cards) || parsedResponse.cards.length !== count) {
+    if (
+      !Array.isArray(parsedResponse.cards) ||
+      parsedResponse.cards.length !== count
+    ) {
       throw new HttpException(
         `OpenAI returned an invalid number of cards for ${answer}`,
         HttpStatus.INTERNAL_SERVER_ERROR,
@@ -131,6 +134,7 @@ export class CardGenerationService {
   async generateForCardSet(
     id: number,
     generateCardSetCardsDto: GenerateCardSetCardsDto,
+    lang?: string,
   ) {
     const cardSet = await this.cardSetModel.findOne({
       _id: id,
@@ -175,13 +179,19 @@ export class CardGenerationService {
       generatedCards.push(...cardsForAnswer);
     }
 
-    const savedCards = await this.cardModel.insertMany(
-      generatedCards.map((card) => ({
+    const langKey = lang || generateCardSetCardsDto.lang || 'en';
+
+    const savedCards: Card[] = [];
+
+    for (const card of generatedCards) {
+      const savedCard = new this.cardModel({
         cardSet: cardSet._id,
-        content: card.content,
-        answer: card.answer,
-      })),
-    );
+        content: { [langKey]: card.content },
+        answer: { [langKey]: card.answer },
+      });
+
+      savedCards.push(await savedCard.save());
+    }
 
     return {
       cardSet,

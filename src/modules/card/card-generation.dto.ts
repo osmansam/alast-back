@@ -1,4 +1,4 @@
-import { IsObject, IsString } from 'class-validator';
+import { IsObject, IsOptional, IsString } from 'class-validator';
 
 export class GenerateCardSetCardsDto {
   @IsString()
@@ -6,4 +6,8 @@ export class GenerateCardSetCardsDto {
 
   @IsObject()
   counts: Record<string, number>;
+
+  @IsOptional()
+  @IsString()
+  lang?: string;
 }

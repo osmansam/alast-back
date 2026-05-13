@@ -51,6 +51,7 @@ export class CardSetController {
     return this.cardGenerationService.generateForCardSet(
       id,
       generateCardSetCardsDto,
+      generateCardSetCardsDto.lang,
     );
   }
 

@@ -17,6 +17,10 @@ export class CardSet extends Document {
   @Prop({ type: String, required: true })
   name: string;
 
+  // translations for the set name keyed by language code
+  @Prop({ type: Map, of: String, required: false, default: {} })
+  nameTranslations: Map<string, string> | Record<string, string> | string;
+
   @Prop({ type: Boolean, required: true, default: false })
   isDeleted: boolean;
 }
